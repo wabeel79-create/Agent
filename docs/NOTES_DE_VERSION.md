@@ -1,5 +1,11 @@
 # Notes de version
 
+## 2.4.0 — 3 décembre 2026 · ISO 21001:2025
+- Référentiel ISO 21001 mis à jour vers l'**édition 2025** (2e édition, juillet 2025), qui remplace l'édition 2018 et son amendement climat de 2024.
+- Nouvelles exigences dans le diagnostic : 5.1.3 besoins spécifiques, 8.5.5 protection et transparence des données des apprenants, 8.7 éléments de sortie éducatifs non conformes ; 8.5 complété sur l'évaluation des apprentissages.
+- Nouveau livrable **Plan de transition ISO 21001:2018 → 2025** (générateur, agent Responsable qualité, agent Rédacteur des fiches processus), avec ses sources.
+- Transition : trois ans selon les organismes de certification (certificats 2018 valables jusqu'au 30 juin 2028 selon SQS) ; à confirmer avec l'organisme de certification de l'établissement.
+
 ## 2.3.0 — 27 novembre 2026 · Pilotes IA
 - **Un pilote IA par processus** (10) : Stratégie, Amélioration, Pédagogie, Stages, Examens, Scolarité, Compétences, Services généraux, Vie universitaire, Finances (Campus → Pilotes IA).
 - Chacun a une mission, une liste de surveillance, une routine et des règles d'escalade ; il calcule la **santé du processus** (0-100), envoie ses **alertes au pilote humain nommé** et ouvre une action sur chaque indicateur sous la cible (sans doublon).

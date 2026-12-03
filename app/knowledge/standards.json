@@ -537,7 +537,7 @@
    "system": "SMOE",
    "focus": "éducative",
    "color": "#c026d3",
-   "version": "2018",
+   "version": "2025",
    "policy_axes": [
     "Placer les apprenants et autres bénéficiaires au centre de nos activités.",
     "Concevoir et dispenser des formations adaptées et accessibles.",
@@ -556,7 +556,8 @@
     "Gestion des réclamations",
     "Protection des données des apprenants",
     "Programme d'audit interne",
-    "PV de revue de direction"
+    "PV de revue de direction",
+    "Plan de transition ISO 21001:2018 → 2025"
    ],
    "specific": [
     {
@@ -585,9 +586,10 @@
     {
      "id": "8.5",
      "title": "Prestation éducative",
-     "summary": "Maîtriser admission, prestation de l'enseignement et évaluation des apprentissages.",
+     "summary": "Maîtriser admission, prestation de l'enseignement et évaluation des apprentissages (texte sur l'évaluation révisé dans l'édition 2025).",
      "questions": [
-      "Les critères d'admission et d'évaluation sont-ils équitables et appliqués ?"
+      "Les critères d'admission et d'évaluation sont-ils équitables et appliqués ?",
+      "Les modalités d'évaluation des apprentissages suivent-elles les bonnes pratiques actuelles (critères publiés, équité, retour aux apprenants) ?"
      ],
      "evidence": [
       "Dossiers d'admission",
@@ -603,6 +605,42 @@
      ],
      "evidence": [
       "Enquêtes de satisfaction"
+     ]
+    },
+    {
+     "id": "5.1.3",
+     "title": "Exigences additionnelles pour l'éducation des besoins spécifiques",
+     "summary": "Prendre en compte les apprenants à besoins spécifiques dans l'engagement de la direction (accessibilité, inclusion).",
+     "questions": [
+      "Les besoins des apprenants à besoins spécifiques sont-ils identifiés et pris en compte ?"
+     ],
+     "evidence": [
+      "Politique d'accessibilité et d'inclusion",
+      "Dispositifs d'aménagement"
+     ]
+    },
+    {
+     "id": "8.5.5",
+     "title": "Protection et transparence des données des apprenants",
+     "summary": "Protéger les données des apprenants et les informer de leur usage.",
+     "questions": [
+      "Les apprenants sont-ils informés de l'usage de leurs données et celles-ci sont-elles protégées ?"
+     ],
+     "evidence": [
+      "Registre des traitements de données",
+      "Information des apprenants"
+     ]
+    },
+    {
+     "id": "8.7",
+     "title": "Maîtrise des éléments de sortie éducatifs non conformes",
+     "summary": "Identifier et traiter les prestations éducatives non conformes (séance non assurée, évaluation contestée…).",
+     "questions": [
+      "Les prestations non conformes sont-elles identifiées, traitées et enregistrées ?"
+     ],
+     "evidence": [
+      "Registre des non-conformités",
+      "Rattrapages et réclamations sur les notes"
      ]
     }
    ]

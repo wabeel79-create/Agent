@@ -150,6 +150,8 @@ def agent_qualite(r: Run) -> None:
         r.doc(engine.soa(c, std))
     if std == "ISO 9001":
         r.doc(engine.transition_2026(c, std))
+    if std == "ISO 21001":
+        r.doc(engine.transition_21001(c, std))
     procs = expertise.procedures_for(std)
     r.log(f"Rédaction de {len(procs)} procédures" + (" (adaptées par l'IA locale)." if llm.available else "."))
     for p in procs:

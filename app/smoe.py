@@ -378,7 +378,9 @@ def agent_fiches(r) -> None:
     """Rédige la fiche de chaque processus du SMOE (finalité, entrées, sorties, activités, enregistrements, indicateurs)."""
     for p, d in PROCESSES.items():
         _proc_doc(r, p, d, None)
-    r.log(f"{len(PROCESSES)} fiches processus rédigées (plus la fiche GSG existante de l'établissement).", "ok")
+    from . import engine
+    r.doc(engine.transition_21001(r.client))
+    r.log(f"{len(PROCESSES)} fiches processus rédigées (plus la fiche GSG existante de l'établissement) et plan de transition ISO 21001:2018 → 2025.", "ok")
 
 
 def agent_revue_processus(r) -> None:

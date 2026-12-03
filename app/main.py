@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from . import agents, campus, engine, export, files, pilots, smoe, store
 from .llm import PRESETS, llm
 
-VERSION = "2.3.0"
+VERSION = "2.4.0"
 STATIC = Path(__file__).parent / "static"
 TOKEN = os.getenv("KAPSI_TOKEN", "")
 

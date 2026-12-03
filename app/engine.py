@@ -20,6 +20,7 @@ STANDARDS = _STD["standards"]
 ROADMAP = _STD["roadmap"]
 ISO9001_DETAIL = _load("iso9001.json")["clauses"]
 TRANSITION = _load("transition_2026.json")["changes"]
+TRANSITION_21001 = _load("transition_21001_2025.json")
 INTEGRATED = _load("integrated.json")
 
 GAP_STATUS = {"C": "Conforme", "P": "Partiellement conforme", "NC": "Non conforme", "NA": "Non applicable"}
@@ -252,6 +253,17 @@ def roadmap_doc(c: dict, std: str = None, progress: dict | None = None) -> dict:
         {"heading": "Étapes du projet", "table": {"columns": ["Phase", "Tâche", "État"], "rows": rows}}], "roadmap", std)
 
 
+def transition_21001(c: dict, std: str = None) -> dict:
+    T = TRANSITION_21001
+    rows = [[t["clause"], t["topic"], t["change"], t["action"], "", ""] for t in T["changes"]]
+    return _doc(f"Plan de transition ISO 21001:2018 → 2025 — {c.get('name', '')}", c, [
+        {"heading": "Contexte", "bullets": T["facts"] + ["Vérifier chaque point contre le texte officiel de la norme et les règles de transition de votre organisme de certification."]},
+        {"heading": "Écarts et actions", "table": {"columns": ["Chapitre", "Sujet", "Évolution", "Action", "Responsable", "Échéance"], "rows": rows}},
+        {"heading": "Étapes de la transition", "bullets": ["Analyser la norme révisée", "Identifier les écarts (autodiagnostic Kapsi-Q)", "Choisir le moment du passage avec l'organisme de certification",
+                                                        "Mettre à jour le système (documents, processus, indicateurs)", "Vérifier par un audit interne", "Préparer l'audit de renouvellement ou de transition"]},
+        {"heading": "Sources", "bullets": T["sources"]}], "transition_21001", "ISO 21001")
+
+
 def transition_2026(c: dict, std: str = None) -> dict:
     rows = [[t["clause"], t["topic"], t["change"], t["action"], "", ""] for t in TRANSITION]
     return _doc(f"Plan de transition ISO 9001:2015 → 2026 — {c.get('name', '')}", c, [
@@ -293,6 +305,7 @@ GENERATORS = {
     "training_quiz": ("Quiz de formation", training_quiz, None),
     "soa": ("Déclaration d'applicabilité", soa, ["ISO 27001"]),
     "transition_2026": ("Transition ISO 9001:2026", transition_2026, ["ISO 9001"]),
+    "transition_21001": ("Transition ISO 21001:2025", transition_21001, ["ISO 21001"]),
     "integrated_matrix": ("Matrice système intégré", integrated_matrix, None),
 }
 

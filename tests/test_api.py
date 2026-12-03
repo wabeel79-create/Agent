@@ -442,3 +442,14 @@ def test_ai_pilot_settings_and_schedule():
     assert _pilots._due(cid, "hebdomadaire", monday) and not _pilots._due(cid, "hebdomadaire", tuesday)
     assert _pilots._due(cid, "quotidien", tuesday) and not _pilots._due(cid, "off", monday)
     assert not _pilots._due(cid, "quotidien", tuesday.replace(hour=6))
+
+
+
+def test_iso21001_2025_and_transition_plan():
+    from app import engine as _e
+    assert _e.STANDARDS["ISO 21001"]["version"] == "2025"
+    ids = [x["id"] for x in _e.clauses("ISO 21001")]
+    assert {"5.1.3", "8.5.5", "8.7", "6.3"} <= set(ids)
+    cid = _new(standards=["ISO 21001"])
+    r = c.post(f"/api/clients/{cid}/generate", json={"kind": "transition_21001", "standard": "ISO 21001"})
+    assert r.status_code == 200 and "2018 → 2025" in r.json()["title"]

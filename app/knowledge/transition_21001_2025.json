@@ -1,0 +1,71 @@
+{
+ "standard": "ISO 21001",
+ "from": "2018",
+ "to": "2025",
+ "sources": [
+  "https://www.iso.org/fr/standard/21001",
+  "https://www.sqs.ch/sites/default/files/2026-03/SQS%20Customer%20support%20Standard%20Revision%20ISO%2021001.pdf",
+  "https://gr.tuvaustria.com/en/new-edition-of-iso-210012025-replacement-of-iso-210012018/?lang=en"
+ ],
+ "facts": [
+  "ISO 21001:2025 (2e édition, juillet 2025) annule et remplace ISO 21001:2018 et son amendement 1:2024 (action climatique).",
+  "Révision qualifiée de « limitée » par les organismes de certification : reformulation, chapitres réorganisés, structure harmonisée ISO, nouvelles définitions et notes.",
+  "Période de transition de trois ans annoncée par des organismes de certification (certificats 2018 valables jusqu'au 30 juin 2028 selon SQS) ; les règles officielles relèvent de l'IAF et de l'organisme de certification de l'établissement."
+ ],
+ "changes": [
+  {
+   "clause": "Avant-propos, 8.5",
+   "topic": "Évaluation des apprentissages",
+   "change": "Le texte relatif à l'évaluation a été révisé pour refléter les bonnes pratiques actuelles d'évaluation éducative.",
+   "action": "Revoir le règlement des examens, les critères d'évaluation publiés et le traitement des réclamations sur les notes (EXD-06)."
+  },
+  {
+   "clause": "4.1, 4.2",
+   "topic": "Changement climatique",
+   "change": "Intègre l'amendement 2024 : déterminer si le changement climatique est un enjeu pertinent et si les parties intéressées ont des exigences liées au climat.",
+   "action": "Ajouter la question climat à l'analyse de contexte et au registre des parties intéressées (DIR)."
+  },
+  {
+   "clause": "3",
+   "topic": "Termes et définitions",
+   "change": "Plusieurs définitions nouvelles ou complétées.",
+   "action": "Mettre à jour le glossaire du manuel et des procédures."
+  },
+  {
+   "clause": "4 à 10",
+   "topic": "Structure harmonisée",
+   "change": "Alignement sur la structure harmonisée des normes de systèmes de management, avec quelques chapitres réorganisés.",
+   "action": "Mettre à jour les références de clauses dans les fiches processus, procédures et grilles d'audit."
+  },
+  {
+   "clause": "6.3",
+   "topic": "Planification des modifications",
+   "change": "Les modifications du système de management sont planifiées (objet, conséquences, ressources, responsabilités).",
+   "action": "Créer une fiche de planification des modifications et l'utiliser pour tout changement d'organisation ou de programme."
+  },
+  {
+   "clause": "5.1.3, 7.2.2, 8.1.3",
+   "topic": "Besoins spécifiques",
+   "change": "Exigences additionnelles pour les apprenants à besoins spécifiques, sujet renforcé (accessibilité, inclusion, équité).",
+   "action": "Recenser les dispositifs d'accessibilité et d'aménagement et former le personnel concerné (GRH-08, PED-04)."
+  },
+  {
+   "clause": "8.5.5",
+   "topic": "Données des apprenants",
+   "change": "Protection et transparence des données des apprenants.",
+   "action": "Tenir un registre des traitements et informer les apprenants (GSA-07)."
+  },
+  {
+   "clause": "9.1.2",
+   "topic": "Satisfaction et résultats des apprenants",
+   "change": "Accent sur les résultats et la satisfaction des apprenants, reliés à des indicateurs mesurables.",
+   "action": "Vérifier que chaque objectif stratégique a un indicateur mesuré (tableau de bord Kapsi Campus)."
+  },
+  {
+   "clause": "Annexes",
+   "topic": "Annexes",
+   "change": "Annexes A (petite enfance, normative) à G (dont santé et sécurité), informatives sauf A.",
+   "action": "Vérifier l'applicabilité de l'annexe A et exploiter les annexes informatives comme guides."
+  }
+ ]
+}

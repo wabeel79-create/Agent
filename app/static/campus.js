@@ -17,7 +17,7 @@ ROUTES.campus = async (cid, tab = "pilotage") => {
     ["reclamations", "Réclamations"], ["smoe", "Processus SMOE"], ["processus", "Tableau de bord ISO 21001"], ["agents", "Agents"], ["guichet", "Guichet numérique"]];
   view.innerHTML = `<div class="card row" style="margin-bottom:.8rem"><label for="ccl" class="sub" style="margin:0">Établissement</label>
       <select id="ccl" class="grow" style="max-width:460px">${cl.map((c) => `<option value="${c.id}" ${c.id === cid ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>
-      <span class="sub">Kapsi Campus · ISO 21001</span></div>
+      <span class="sub">Kapsi Campus · ISO 21001:2025</span></div>
     <div class="tabs">${tabs.map(([k, l]) => `<button data-t="${k}" class="${k === tab ? "on" : ""}">${l}</button>`).join("")}</div><div id="ctab"></div>`;
   $("#ccl").onchange = () => { stack[stack.length - 1][1] = [+$("#ccl").value, tab]; render(); };
   $$(".tabs button").forEach((b) => (b.onclick = () => { stack[stack.length - 1][1] = [cid, b.dataset.t]; render(); }));
