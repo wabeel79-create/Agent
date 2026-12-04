@@ -470,11 +470,11 @@ ROUTES.doc = async (did) => {
       ${meta.status !== "Validé" ? `<button class="btn" id="val">✓ Valider ce document</button>` : ""}</div>
     <div class="row" style="margin-bottom:1rem"><button class="btn" id="dl">⬇ Télécharger (Word)</button><button class="btn alt" id="pr">Imprimer / PDF</button>
     <span class="sub">${esc(d.client)} · ${esc(d.date)} ${d.standard ? "· " + esc(d.standard) : ""} ${d.ai ? '· <span class="badge">rédigé avec l\'IA</span>' : ""}</span></div>
-    <div class="doc">${d.sections.map(sec).join("")}</div><p class="note">${esc(d.footer)}</p>`;
+    <div class="doc" dir="${d.dir === "rtl" ? "rtl" : "auto"}" lang="${esc(d.lang || "fr")}">${d.sections.map(sec).join("")}</div><p class="note">${esc(d.footer)}</p>`;
   d.sections.forEach((s, i) => {
     if (!s.chart) return;
     if (s.chart.type === "radar") radar($("#ch" + i), s.chart.data);
-    else chart($("#ch" + i), { type: "bar", data: { labels: Object.keys(s.chart.data), datasets: [{ data: Object.values(s.chart.data), backgroundColor: ["#2e8b57", "#5bb381", "#d08b00", "#c0392b", "#8e1b10"], borderRadius: 6 }] }, options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+    else chart($("#ch" + i), { type: "bar", data: { labels: Object.keys(s.chart.data), datasets: [{ data: Object.values(s.chart.data), backgroundColor: s.chart.colors || ["#2e8b57", "#5bb381", "#d08b00", "#c0392b", "#8e1b10"], borderRadius: 6 }] }, options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
   });
   $("#pr").onclick = () => (NATIVE ? NATIVE.print(d.title) : window.print());
   $("#val")?.addEventListener("click", async () => {
@@ -494,6 +494,37 @@ ROUTES.doc = async (did) => {
     const url = URL.createObjectURL(blob);
     const el = Object.assign(document.createElement("a"), { href: url, download: name });
     document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+  };
+};
+
+/* ------------------------------------------------------ revue documentaire */
+const fileB64 = (f) => new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1] || ""); fr.onerror = ko; fr.readAsDataURL(f); });
+ROUTES.review = async (cid, std) => {
+  title("Revue documentaire");
+  const cl = await get("/api/clients");
+  if (!cl.length) { view.innerHTML = `<div class="card empty">Créez d'abord un client.</div>`; return; }
+  view.innerHTML = `<section class="card"><p class="sub">Envoyez une procédure, un manuel ou une politique du client : Kapsi-Q repère, clause par clause, ce que le document traite, cite les passages exacts et propose les actions pour combler les écarts (y compris la transition ISO 9001:2026). Documents en français, anglais ou arabe ; rapport en français ou en arabe. Analyse locale : le document ne quitte pas le poste.</p>
+    <form id="f">
+    <div class="row"><div class="grow"><label>Client</label><select name="cid">${cl.map((c) => `<option value="${c.id}" ${c.id === cid ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
+    <div class="grow"><label>Norme</label><select name="std">${CAT.standards.map((s) => `<option ${s.code === (std || "ISO 9001") ? "selected" : ""}>${esc(s.code)}</option>`).join("")}</select></div>
+    <div class="grow"><label>Type de document</label><select name="scope"><option value="auto">Détection automatique</option><option value="procedure">Document unitaire (procédure, instruction, politique)</option><option value="system">Système complet (manuel qualité, ensemble documentaire)</option></select></div>
+    <div class="grow"><label>Langue du rapport</label><select name="lang"><option value="fr">Français</option><option value="ar">العربية (arabe)</option></select></div></div>
+    <label>Fichier (Word, PDF, Excel, PowerPoint, texte)</label><input type="file" name="file" accept=".docx,.pdf,.txt,.md,.csv,.xlsx,.pptx">
+    <label>… ou texte collé</label><textarea name="text" rows="5" placeholder="Collez ici le texte de la procédure"></textarea>
+    <label class="row" style="gap:.5rem;align-items:center"><input type="checkbox" name="actions" style="width:auto"> Ouvrir une action corrective pour chaque écart (suivi dans l'onglet Actions du client)</label>
+    <p><button class="btn" id="go" data-busy="Analyse…">⌕ Analyser le document</button></p></form></section>`;
+  $("#f").onsubmit = (e) => {
+    e.preventDefault(); const fd = new FormData(e.target); const f = fd.get("file");
+    const hasFile = f && f.size > 0;
+    if (!hasFile && String(fd.get("text")).trim().length < 40) { toast("Choisissez un fichier ou collez au moins quelques phrases"); return; }
+    if (hasFile && f.size > 15 * 1024 * 1024) { toast("Fichier trop volumineux (15 Mo maximum)"); return; }
+    busy($("#go"), async () => {
+      const body = { standard: fd.get("std"), scope: fd.get("scope"), lang: fd.get("lang"), create_actions: fd.get("actions") === "on" };
+      if (hasFile) Object.assign(body, { filename: f.name, content_b64: await fileB64(f) }); else body.text = fd.get("text");
+      const d = await send(`/api/clients/${fd.get("cid")}/review`, body);
+      if (d.actions_opened) toast(`${d.actions_opened} action(s) corrective(s) ouverte(s)`);
+      nav("doc", d.id);
+    });
   };
 };
 

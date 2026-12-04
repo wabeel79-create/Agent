@@ -1,5 +1,16 @@
 # Notes de version
 
+## 2.6.0 — 5 décembre 2026 · Revue documentaire (FR / AR)
+- **Nouveau menu Revue documentaire** : envoyer un document du client (Word, PDF, Excel, PowerPoint, texte), coller un texte, ou analyser un fichier d'un dossier autorisé (API `path`).
+- **Écarts clause par clause, avec citation exacte** des passages qui traitent chaque exigence (statut Traitée / Partielle / Non traitée) et une action proposée pour chaque écart.
+- **Deux périmètres**, détectés automatiquement : document unitaire (contrôle des 10 rubriques d'une procédure : identification, approbation, objet, domaine, références, définitions, responsabilités, déroulement, enregistrements, indicateurs) ou système complet (taux de couverture des exigences).
+- **Transition ISO 9001:2026** : climat, culture qualité et éthique, opportunités séparées des risques, gestion du changement, sensibilisation.
+- **Arabe** : lecture des documents en arabe (normalisation des formes de l'alif, de la ta marbuta et des voyelles) et **rapport en arabe**, affiché et exporté en Word de droite à gauche.
+- Option **« Ouvrir une action corrective pour chaque écart »**, sans doublon tant qu'une action est ouverte sur la même clause.
+- Fonctionne sans IA et sans Internet ; si un modèle est connecté (Ollama, DeepSeek…), il propose une rédaction pour les 5 premiers écarts.
+- Indices de détection dans `app/knowledge/doc_review.json` (rédigés par SmartCell, sans reproduire le texte des normes) ; les intitulés arabes des clauses sont des intitulés de travail, à aligner sur la version arabe officielle d'ISO 9001.
+- Endpoint : `POST /api/clients/{id}/review`. 5 nouveaux tests (56 au total).
+
 ## 2.4.0 — 3 décembre 2026 · ISO 21001:2025
 - Référentiel ISO 21001 mis à jour vers l'**édition 2025** (2e édition, juillet 2025), qui remplace l'édition 2018 et son amendement climat de 2024.
 - Nouvelles exigences dans le diagnostic : 5.1.3 besoins spécifiques, 8.5.5 protection et transparence des données des apprenants, 8.7 éléments de sortie éducatifs non conformes ; 8.5 complété sur l'évaluation des apprentissages.

@@ -163,3 +163,8 @@ details>summary.btn{list-style:none}details>summary.btn::-webkit-details-marker{
 .ph::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}.ph b,.ph small{position:relative}.ph b{font-size:1.15rem;line-height:1}.ph small{font-size:.62rem;color:#7a6a75}
 .palerts{list-style:none;margin:.3rem 0;padding:0;display:grid;gap:.3rem}.palerts li{font-size:.84rem;padding:.4rem .55rem;border-radius:8px;background:#fff3f8;border-left:4px solid #9a8496}
 .palerts li.alerte{border-left-color:#c92a45;background:#fff0f2}.palerts li span{font-weight:700;margin-right:.4rem;font-size:.74rem;text-transform:uppercase;color:#7a6a75}.palerts li.alerte span{color:#c92a45}
+
+/* Revue documentaire : passages cités sur plusieurs lignes, rapports en arabe */
+.doc td { white-space: pre-line; }
+.doc[dir="rtl"] { text-align: right; }
+.doc[dir="rtl"] th, .doc[dir="rtl"] td { text-align: right; }
