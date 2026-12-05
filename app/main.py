@@ -15,10 +15,10 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import agents, campus, engine, export, files, pilots, smoe, store
+from . import agents, campus, engine, export, files, ops, pilots, smoe, store
 from .llm import PRESETS, llm
 
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 STATIC = Path(__file__).parent / "static"
 TOKEN = os.getenv("KAPSI_TOKEN", "")
 
@@ -30,6 +30,7 @@ smoe.init()
 pilots.init()
 if os.environ.get("KAPSI_NO_SCHEDULER") != "1":
     pilots.start_scheduler()
+    ops.start_scheduler()
 llm.configure(store.get_settings())
 
 
@@ -378,22 +379,23 @@ def _host_only(request: Request) -> None:
 
 @app.get("/api/agents", dependencies=A)
 def agent_list(campus_only: bool = False):
-    return [{"key": k, "name": v[0], "desc": v[1]} for k, v in agents.AGENTS.items() if k.startswith(("campus_", "smoe_", "pia_")) == campus_only]
+    return [{"key": k, "name": v[0], "desc": v[1], "standard": agents.FIXED_STD.get(k)} for k, v in agents.AGENTS.items()
+            if not k.startswith("ops_") and k.startswith(("campus_", "smoe_", "pia_")) == campus_only]
 
 
 @app.post("/api/clients/{cid}/agents/{key}", dependencies=A)
 def agent_start(cid: int, key: str, r: RunIn):
     _client(cid)
-    if key not in agents.AGENTS:
+    if key not in agents.AGENTS or ops.scope_of(key) != "client":
         raise HTTPException(400, "Agent inconnu")
-    std = _std(r.standard)
+    std = agents.FIXED_STD.get(key) or _std(r.standard)
     store.add_project(cid, std)
     return {"run_id": agents.start(cid, key, std)}
 
 
 @app.get("/api/runs", dependencies=A)
 def runs_all():
-    names = {c["id"]: c["name"] for c in store.list_clients()}
+    names = {c["id"]: c["name"] for c in store.list_clients()} | {ops.CABINET_ID: ops.cabinet_name()}
     return [{**r, "client": names.get(r["client_id"], "?"), "agent_name": agents.AGENTS.get(r["agent"], (r["agent"],))[0]} for r in store.list_runs(limit=30)]
 
 
@@ -410,7 +412,7 @@ def run_get(rid: int):
     docs = {d["id"]: d for d in store.list_documents(r["client_id"])}
     for d in r["outputs"].get("documents", []):
         d["status"] = docs.get(d["id"], {}).get("status")
-    r["client"] = (store.get_client(r["client_id"]) or {}).get("name")
+    r["client"] = (store.get_client(r["client_id"]) or (ops.cabinet_client() if r["client_id"] == ops.CABINET_ID else {})).get("name")
     r["agent_name"] = agents.AGENTS.get(r["agent"], (r["agent"],))[0]
     r["n_proposals"] = len(r["outputs"].get("gap_proposals") or {})
     if r["status"] == "Terminé" and r["outputs"].get("readiness"):
@@ -830,6 +832,51 @@ def smoe_demo(cid: int, request: Request):
     smoe.seed_demo(cid)
     return {"ok": True}
 
+
+
+# --------------------------------------------------------------------- Kapsi Ops
+@app.get("/api/ops", dependencies=A)
+def ops_overview():
+    return ops.overview()
+
+
+@app.get("/api/ops/agents", dependencies=A)
+def ops_agents():
+    return ops.catalog()
+
+
+@app.post("/api/ops/agents/{key}", dependencies=A)
+def ops_start(key: str):
+    try:
+        return {"run_id": ops.start(key)}
+    except ValueError as e:
+        _bad(e)
+
+
+@app.get("/api/ops/alerts", dependencies=A)
+def ops_alerts():
+    return ops.alerts()
+
+
+@app.get("/api/ops/portfolio", dependencies=A)
+def ops_portfolio():
+    return {"projects": ops.portfolio(), "cycles": ops.cycles(), "workload": ops.workload()}
+
+
+@app.get("/api/ops/runs", dependencies=A)
+def ops_runs(limit: int = 100):
+    names = {c["id"]: c["name"] for c in store.list_clients()} | {ops.CABINET_ID: ops.cabinet_name()}
+    return [{**r, "client": names.get(r["client_id"], "?"), "agent_name": agents.AGENTS.get(r["agent"], (r["agent"],))[0], "team": ops.team_of(r["agent"])}
+            for r in store.list_runs(limit=max(1, min(limit, 500)))]
+
+
+@app.put("/api/ops/settings", dependencies=A)
+def ops_settings(d: dict):
+    try:
+        ops.set_settings(d)
+    except (ValueError, TypeError) as e:
+        _bad(e)
+    return ops.overview()
 
 
 # --------------------------------------------------------------------- Pilotes IA

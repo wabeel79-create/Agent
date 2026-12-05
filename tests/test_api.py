@@ -453,3 +453,86 @@ def test_iso21001_2025_and_transition_plan():
     cid = _new(standards=["ISO 21001"])
     r = c.post(f"/api/clients/{cid}/generate", json={"kind": "transition_21001", "standard": "ISO 21001"})
     assert r.status_code == 200 and "2018 → 2025" in r.json()["title"]
+
+
+# ---------------------------------------------------------------- Kapsi Ops (52 agents)
+from app import ops as _ops
+from app import store
+
+
+def test_ops_fleet_has_52_agents_in_5_teams():
+    cat = c.get("/api/ops/agents").json()
+    assert len(cat) == 52 and len({a["key"] for a in cat}) == 52
+    teams = {}
+    for a in cat:
+        teams[a["team"]] = teams.get(a["team"], 0) + 1
+    assert teams == {"mise_en_place": 8, "experts": 8, "campus": 11, "pilotes": 11, "ops": 14}
+    assert all(a["scope"] == "cabinet" for a in cat if a["team"] == "ops")
+    o = c.get("/api/ops").json()
+    assert o["agents"] == 52 and sum(t["count"] for t in o["teams"]) == 52 and len(o["per_day"]) == 14
+    # les agents du cabinet ne s'affichent pas dans les agents d'un client
+    assert not any(a["key"].startswith("ops_") for a in c.get("/api/agents").json())
+
+
+def test_ops_superviseur_reads_whole_cabinet_without_changing_anything():
+    cid = _new(standards=["ISO 9001"])
+    c.post(f"/api/clients/{cid}/actions", json={"standard": "ISO 9001", "clause": "8.4", "action": "Évaluer les fournisseurs", "owner": "M. Achats", "due": "2020-01-01"})
+    before = [(a["id"], a["status"]) for a in store.list_actions()]
+    n_clients = len(c.get("/api/clients").json())
+    r = _wait(c.post("/api/ops/agents/ops_superviseur").json()["run_id"])
+    assert r["status"] == "Terminé", r["log"][-3:]
+    assert r["client"] == _ops.cabinet_name() and r["standard"] == "Multi-normes"
+    assert len(r["outputs"]["documents"]) == 13 and r["outputs"]["relances"]["actions"] >= 1
+    assert [(a["id"], a["status"]) for a in store.list_actions()] == before
+    assert len(c.get("/api/clients").json()) == n_clients  # aucun client « Cabinet » créé
+    doc = c.get(f"/api/documents/{r['outputs']['documents'][0]['id']}").json()
+    assert doc["meta"]["status"] == "À valider" and doc["kind"] == "ops"
+    assert c.get(f"/api/documents/{r['outputs']['documents'][-1]['id']}/docx").status_code == 200
+    al = c.get("/api/ops/alerts").json()
+    assert any(a["domain"] == "Actions" and a["who"] == "M. Achats" for a in al)
+    assert any(x["agent_name"] == "Superviseur Ops" and x["client"] == _ops.cabinet_name() for x in c.get("/api/runs").json())
+
+
+def test_ops_scope_is_enforced():
+    cid = _new()
+    assert c.post(f"/api/clients/{cid}/agents/ops_rapport", json={"standard": "ISO 9001"}).status_code == 400
+    assert c.post("/api/ops/agents/mission").status_code == 400
+    assert c.post("/api/ops/agents/zzz").status_code == 400
+
+
+def test_expert_uses_its_own_standard_and_opens_actions_once():
+    cid = _new(standards=["ISO 27001"])
+    c.put(f"/api/clients/{cid}/gap/ISO 27001", json={"answers": {"6.1.3": {"status": "NC"}, "A.8": {"status": "C"}}})
+    r = _wait(c.post(f"/api/clients/{cid}/agents/expert_27001", json={"standard": "ISO 9001"}).json()["run_id"])
+    assert r["status"] == "Terminé", r["log"][-3:]
+    assert r["standard"] == "ISO 27001" and r["outputs"]["documents"][0]["title"].startswith("Note d'expertise ISO 27001")
+    acts = [a for a in c.get(f"/api/clients/{cid}/actions").json() if a["source"] == "Expert ISO 27001"]
+    assert [a["clause"] for a in acts] == ["6.1.3"] and acts[0]["status"] == "Ouverte"
+    _wait(c.post(f"/api/clients/{cid}/agents/expert_27001", json={"standard": "ISO 27001"}).json()["run_id"])
+    assert len([a for a in c.get(f"/api/clients/{cid}/actions").json() if a["source"] == "Expert ISO 27001"]) == 1
+    assert {p["standard"] for p in c.get(f"/api/clients/{cid}").json()["projects"]} == {"ISO 27001"}
+
+
+def test_certification_cycles():
+    cid = _new(standards=["ISO 14001"])
+    d0 = (_dt.date.today() - _dt.timedelta(days=330)).isoformat()
+    c.post(f"/api/clients/{cid}/audits", json={"type": "stage2", "standards": ["ISO 14001"], "date": d0})
+    x = next(x for x in _ops.cycles() if x["client_id"] == cid)
+    assert x["step"] == "Surveillance 1" and x["level"] == "alerte" and 0 < x["days"] <= 90
+    assert any(a["domain"] == "Certification" for a in _ops.alerts())
+    c.post(f"/api/clients/{cid}/audits", json={"type": "surveillance", "standards": ["ISO 14001"], "date": _dt.date.today().isoformat()})
+    x = next(x for x in _ops.cycles() if x["client_id"] == cid)
+    assert x["step"] == "Surveillance 2" and x["level"] == "info"
+
+
+def test_ops_settings_and_schedule():
+    o = c.put("/api/ops/settings", json={"auto": "quotidien", "capacity": 20, "cabinet": "Cabinet Selmi Conseil"}).json()
+    assert o["auto"] == "quotidien" and o["capacity"] == 20 and o["cabinet"] == "Cabinet Selmi Conseil"
+    assert c.put("/api/ops/settings", json={"auto": "toujours"}).status_code == 400
+    assert c.put("/api/ops/settings", json={"capacity": 0}).status_code == 400
+    assert c.put("/api/ops/settings", json={"cabinet": "  "}).status_code == 400
+    monday = _dt.datetime(2026, 11, 30, 8, 0)
+    store.set_setting("ops.autolast", "")
+    assert _ops._due("quotidien", monday) and not _ops._due("off", monday) and not _ops._due("quotidien", monday.replace(hour=6))
+    assert _ops._due("hebdomadaire", monday) and not _ops._due("hebdomadaire", monday + _dt.timedelta(days=1))
+    c.put("/api/ops/settings", json={"auto": "off", "cabinet": "Cabinet"})

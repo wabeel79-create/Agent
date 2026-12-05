@@ -1,5 +1,14 @@
 # Notes de version
 
+## 2.5.0 — 5 décembre 2026 · Kapsi Ops (52 agents)
+- **Menu Kapsi Ops** : centre des opérations de toute la flotte d'agents, désormais **52 agents en 5 équipes** (Mise en place ISO 8, Experts normes 8, Campus et SMOE 11, Pilotes IA 11, Opérations du cabinet 14).
+- **Vue d'ensemble** : agents en service, exécutions sur 30 jours, taux de réussite, exécutions en cours, alertes prioritaires, documents à valider, graphique des exécutions sur 14 jours, activité par équipe.
+- **Les 52 agents** : catalogue filtrable (recherche, équipe), statistiques par agent (exécutions, réussite, échecs), lancement direct sur un client ou sur tout le cabinet.
+- **8 experts normes** (ISO 9001, 14001, 45001, 21001, 27001, 50001, 22000, 42001) : note d'expertise sur les exigences propres à la norme, documents clés présents ou à produire, points de vigilance ; ouverture d'actions sur les exigences non conformes (sans doublon). Chaque expert travaille toujours sur sa propre norme.
+- **14 agents d'opérations du cabinet** : Superviseur Ops (fait passer les 13 autres), Analyste portefeuille, Gardien des cycles de certification (surveillances à 12 et 24 mois, renouvellement à 36 mois), Planificateur des audits (conflits d'auditeurs), Relanceur, Contrôleur documentaire, Gestionnaire de charge, Veille normative, Contrôleur de la flotte, Délégué sécurité et données, Hygiène des données, Chargé d'affaires, Centre d'alertes, Rapport hebdomadaire.
+- **Alertes consolidées** : actions échues, documents en attente de validation depuis plus de 14 jours, alertes des pilotes IA, échecs d'agents, échéances de certification, audits des 14 prochains jours.
+- **Mandat Ops** : lecture de tout le cabinet et documents « À valider » ; aucun statut modifié, aucune suppression, aucune validation. Passage automatique du Superviseur Ops chaque jour ou chaque lundi à 7 h (Kapsi Ops → Réglages).
+
 ## 2.4.0 — 3 décembre 2026 · ISO 21001:2025
 - Référentiel ISO 21001 mis à jour vers l'**édition 2025** (2e édition, juillet 2025), qui remplace l'édition 2018 et son amendement climat de 2024.
 - Nouvelles exigences dans le diagnostic : 5.1.3 besoins spécifiques, 8.5.5 protection et transparence des données des apprenants, 8.7 éléments de sortie éducatifs non conformes ; 8.5 complété sur l'évaluation des apprentissages.

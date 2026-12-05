@@ -20,6 +20,9 @@ Seul le poste hôte peut modifier ces dossiers (protection contre un accès depu
 | Actions correctives | Traite les NC | Causes (5 pourquoi), actions, responsables, échéances |
 | Pilote du système | Suivi jusqu'à la certification | Tableau de pilotage, alertes, prochaines étapes |
 | Pré-certification | Simulation étapes 1 et 2 | Rapport d'audit à blanc, points bloquants |
+| Experts normes (8, v2.5) | Un expert par norme, sur sa propre norme | Note d'expertise : exigences propres, documents clés, points de vigilance, actions sur les NC |
+
+Les 52 agents de Kapsi-Q (y compris Campus, Pilotes IA et les 14 agents d'opérations du cabinet) sont supervisés dans **Kapsi Ops** : voir `GUIDE_OPS.md`.
 
 ## 3. L'arbre des agents
 En haut du menu **Agents** (et de l'onglet Agents d'un client), l'arbre montre les compétences de la mission pour la norme choisie : **verrouillé** (prérequis manquants), **disponible** (à lancer), **acquis** (fait), **maîtrisé** (≥ 80 % : documents validés, formations réalisées, actions clôturées…). Cliquez sur une compétence pour voir son détail et lancer l'agent. Le sommet « Certification » ne s'allume qu'à partir d'un indice de 85/100 et signifie « prêt à demander l'audit » : seul un organisme accrédité certifie.

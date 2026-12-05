@@ -343,7 +343,7 @@ async function agentsPanel(el, c, std) {
     <section class="card"><div class="row"><h2 class="grow" style="margin:0">Équipe d'agents</h2>
       <label class="sub" for="astd" style="margin:0">Norme</label><select id="astd" style="max-width:180px">${(stds.length ? stds : CAT.standards.map((s) => s.code)).map((s) => `<option ${s === std ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></div>
       <p class="sub">Les agents travaillent sur les dossiers autorisés (Réglages → Documents et Drive) et sur le diagnostic. Tout ce qu'ils produisent est à valider par une personne compétente.</p>
-      <div class="grid">${AGENTS.map((a) => `<div class="tile agent ${a.key === "mission" ? "lead" : ""}"><b>${esc(a.name)}</b><small>${esc(a.desc)}</small><button class="btn sm" data-run="${a.key}" style="margin-top:.6rem">Lancer</button></div>`).join("")}</div></section>
+      <div class="grid">${AGENTS.filter((a) => !a.standard || stds.includes(a.standard)).map((a) => `<div class="tile agent ${a.key === "mission" ? "lead" : ""}"><b>${esc(a.name)}</b><small>${esc(a.desc)}</small><button class="btn sm" data-run="${a.key}" style="margin-top:.6rem">Lancer</button></div>`).join("")}</div></section>
     <section class="card"><h2>Exécutions</h2>${runs.length ? `<ul class="list">${runs.map((r) => `<li data-run-id="${r.id}" class="clickable" tabindex="0"><div><b>${esc(r.agent_name)}</b> · ${chip(r.standard)}<div class="sub">${esc(r.created_at)}</div></div>${runPill(r.status)}</li>`).join("")}</ul>` : `<p class="sub">Aucune exécution.</p>`}</section>`;
   $("#astd").onchange = () => agentsPanel(el, c, $("#astd").value);
   drawTree($("#treebox", el), c, std);

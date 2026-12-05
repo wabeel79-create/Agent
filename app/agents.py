@@ -451,8 +451,14 @@ def start(cid: int, agent: str, std: str) -> int:
 _lock = threading.Lock()
 
 
+FIXED_STD: dict[str, str] = {}  # agents attachés à une norme (experts normes) : la norme demandée est ignorée
+
+
 def _execute(rid: int, cid: int, agent: str, std: str) -> None:
     client = store.get_client(cid)
+    if client is None and cid == 0:  # agents d'opérations : « client » technique du cabinet
+        from . import ops
+        client = ops.cabinet_client()
     r = Run(rid, client, std, agent)
     with _lock:  # un agent à la fois : évite les écritures concurrentes
         try:

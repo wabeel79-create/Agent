@@ -4,6 +4,7 @@ __pycache__/
 .venv/
 .env
 data/*.db
+data/sorties/
 ux-results/
 kapsi.env
 sauvegardes/
