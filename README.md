@@ -15,7 +15,13 @@ flowchart TD
 
 ## Installation
 1. Installer Claude Code : https://code.claude.com/docs/en/overview
-2. Ouvrir un terminal dans ce dossier et lancer `claude`. La session démarre directement avec l'**AI CEO** (`.claude/settings.json`).
+2. Récupérer le projet et lancer le CEO :
+   ```
+   git clone -b kapsi-ops https://github.com/wabeel79-create/agent kapsi-ops
+   cd kapsi-ops
+   claude
+   ```
+   (ou, sur le web : Claude Code, dépôt wabeel79-create/agent, branche `kapsi-ops`). La session démarre directement avec l'**AI CEO** (`.claude/settings.json`).
 3. Compléter `config/societe.json` : banque, **code SWIFT/BIC**, RIB/IBAN, matricule fiscal. Tant que ces champs sont vides, les factures les surlignent et le tableau de bord le rappelle.
 4. Python 3.10 ou plus (aucune dépendance pour les scripts ; `pytest` et `pyyaml` pour les tests).
 
@@ -40,6 +46,9 @@ On peut aussi parler normalement au CEO (« prépare le rendez-vous BIMCOT de je
 - **Module 3 — AI CFO (11)** : generateur-factures, agent-recouvrement, rapprochement-paiements, suivi-depenses, conseiller-fiscal, tresorerie-devises, analyste-kpi, planificateur-budget, prevision-tresorerie, economie-unitaire, rapporteur-financier
 
 Modèles : CEO sur Opus ; directeurs et rédacteurs sur Sonnet ; tri du support, délais et dépenses sur Haiku (tâches simples, moins coûteuses). Modifiable dans l'en-tête de chaque agent (`model:`).
+
+## Revue automatique du lundi
+Une tâche planifiée Claude exécute `/ceo-brief` chaque lundi matin sur cette branche : elle écrit `reports/ceo-brief-AAAA-MM-JJ.md`, le pousse sur la branche `kapsi-ops` et envoie un résumé au fondateur. Elle ne prépare que des brouillons ; rien n'est envoyé à l'extérieur.
 
 ## Garde-fous
 - Aucun agent n'envoie, ne publie, ne paie ni n'émet : tout passe par `outbox/` et `/valider`.
