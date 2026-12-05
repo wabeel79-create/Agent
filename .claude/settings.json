@@ -1,0 +1,27 @@
+{
+  "agent": "ceo",
+  "permissions": {
+    "allow": [
+      "Bash(python3 scripts/kpi.py *)",
+      "Bash(python3 scripts/kpi.py)",
+      "Bash(python3 scripts/check_data.py)",
+      "Bash(python3 scripts/invoice.py *)",
+      "Bash(find outbox *)",
+      "Bash(grep *)",
+      "Bash(cat reports/*)",
+      "Bash(ls *)",
+      "Bash(pytest *)",
+      "Bash(python3 -m pytest *)"
+    ],
+    "deny": [
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(ssh *)",
+      "Bash(scp *)",
+      "Bash(git push *)",
+      "Bash(rm -rf *)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}

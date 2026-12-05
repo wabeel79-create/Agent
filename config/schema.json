@@ -1,0 +1,211 @@
+{
+  "colonnes": {
+    "data/crm/comptes.csv": [
+      "id",
+      "nom",
+      "pays",
+      "secteur",
+      "type",
+      "site_web",
+      "source",
+      "cree_le",
+      "notes"
+    ],
+    "data/crm/contacts.csv": [
+      "id",
+      "compte_id",
+      "nom",
+      "fonction",
+      "email",
+      "linkedin",
+      "langue",
+      "consentement",
+      "cree_le"
+    ],
+    "data/crm/opportunites.csv": [
+      "id",
+      "compte_id",
+      "produit",
+      "montant",
+      "devise",
+      "etape",
+      "probabilite",
+      "date_cloture_prevue",
+      "responsable",
+      "prochaine_action",
+      "date_prochaine_action",
+      "maj_le"
+    ],
+    "data/crm/activites.csv": [
+      "date",
+      "compte_id",
+      "type",
+      "resume",
+      "agent"
+    ],
+    "data/support/tickets.csv": [
+      "id",
+      "date_ouverture",
+      "compte_id",
+      "canal",
+      "langue",
+      "categorie",
+      "priorite",
+      "statut",
+      "sujet",
+      "date_resolution",
+      "agent"
+    ],
+    "data/finance/factures.csv": [
+      "numero",
+      "date",
+      "compte_id",
+      "client",
+      "pays",
+      "devise",
+      "montant_ht",
+      "taux_tva",
+      "montant_tva",
+      "montant_ttc",
+      "retenue_source",
+      "statut",
+      "date_echeance",
+      "date_paiement",
+      "canal_paiement"
+    ],
+    "data/finance/paiements.csv": [
+      "date",
+      "reference",
+      "facture_numero",
+      "montant",
+      "devise",
+      "canal",
+      "frais",
+      "notes"
+    ],
+    "data/finance/depenses.csv": [
+      "date",
+      "categorie",
+      "fournisseur",
+      "description",
+      "montant",
+      "devise",
+      "justificatif"
+    ],
+    "data/finance/abonnements.csv": [
+      "id",
+      "compte_id",
+      "offre",
+      "montant_mensuel",
+      "devise",
+      "debut",
+      "fin",
+      "statut"
+    ],
+    "data/finance/taux_change.csv": [
+      "date",
+      "devise",
+      "tnd_par_unite"
+    ],
+    "data/marketing/calendrier.csv": [
+      "date",
+      "canal",
+      "langue",
+      "theme",
+      "statut",
+      "fichier",
+      "agent"
+    ],
+    "data/marketing/campagnes.csv": [
+      "id",
+      "nom",
+      "canal",
+      "debut",
+      "fin",
+      "budget",
+      "devise",
+      "leads",
+      "clics",
+      "impressions",
+      "notes"
+    ],
+    "data/ops/deploiements.csv": [
+      "date",
+      "compte_id",
+      "version",
+      "type",
+      "statut",
+      "notes"
+    ]
+  },
+  "valeurs": {
+    "data/crm/comptes.csv": {
+      "type": [
+        "prospect",
+        "client",
+        "partenaire",
+        "perdu"
+      ]
+    },
+    "data/crm/opportunites.csv": {
+      "etape": [
+        "decouverte",
+        "demo",
+        "proposition",
+        "negociation",
+        "gagnee",
+        "perdue"
+      ]
+    },
+    "data/support/tickets.csv": {
+      "priorite": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "statut": [
+        "ouvert",
+        "en_cours",
+        "resolu",
+        "ferme"
+      ]
+    },
+    "data/finance/factures.csv": {
+      "statut": [
+        "brouillon",
+        "emise",
+        "payee",
+        "partielle",
+        "annulee"
+      ]
+    },
+    "data/finance/abonnements.csv": {
+      "statut": [
+        "essai",
+        "actif",
+        "resilie"
+      ]
+    },
+    "data/marketing/calendrier.csv": {
+      "statut": [
+        "idee",
+        "brouillon",
+        "valide",
+        "publie"
+      ]
+    },
+    "data/ops/deploiements.csv": {
+      "type": [
+        "installation",
+        "mise_a_jour"
+      ],
+      "statut": [
+        "planifie",
+        "en_cours",
+        "termine",
+        "echec"
+      ]
+    }
+  }
+}

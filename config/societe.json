@@ -1,0 +1,29 @@
+{
+  "raison_sociale": "SMARTCELLS TECHNOLOGY SARL",
+  "marque": "Kapsi by SmartCell",
+  "email": "smartcell.opencore@gmail.com",
+  "telephone": "92548044",
+  "pays": "Tunisie",
+  "adresse": "",
+  "matricule_fiscal": "À compléter",
+  "banque": {
+    "nom": "À compléter",
+    "titulaire": "SMARTCELLS TECHNOLOGY SARL",
+    "swift_bic": "À compléter",
+    "rib_iban": "À compléter",
+    "devises": [
+      "EUR",
+      "USD"
+    ]
+  },
+  "facturation": {
+    "prefixe": "SC",
+    "echeance_jours": 30,
+    "tva_par_defaut": {
+      "Tunisie": 19,
+      "export": 0
+    },
+    "mention_export": "Prestation de services à l'export — régime de TVA à confirmer par l'expert-comptable.",
+    "mention_retenue_ksa": "Montants nets de toute retenue à la source (clause de gross-up) — à confirmer selon la convention fiscale Tunisie–Arabie saoudite."
+  }
+}

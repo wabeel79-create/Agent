@@ -1,0 +1,2 @@
+id,compte_id,produit,montant,devise,etape,probabilite,date_cloture_prevue,responsable,prochaine_action,date_prochaine_action,maj_le
+O001,C001,Kapsi-Q on-premise,,TND,demo,30,,Wabeel,Chiffrer la licence annuelle et préparer la démo sur un document réel,,2026-12-05
