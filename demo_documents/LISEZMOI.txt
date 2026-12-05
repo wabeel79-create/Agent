@@ -1,0 +1,4 @@
+Documents d'exemple FICTIFS pour démontrer la revue documentaire (menu « Revue documentaire »).
+- PR-ACH-01 : procédure achats en français (structure incomplète, manque la transition ISO 9001:2026).
+- PR-QUA-05 : procédure réclamations en arabe (choisir « العربية » comme langue du rapport).
+Pour la démonstration, le mieux reste une vraie procédure du cabinet, avec son accord.

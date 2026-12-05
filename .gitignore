@@ -16,3 +16,6 @@ mobile/android/local.properties
 *.p12
 *.jks
 *.keystore
+
+# Sorties Word produites par les agents et les tests
+data/sorties/

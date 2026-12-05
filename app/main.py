@@ -15,10 +15,10 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import agents, campus, engine, export, files, ops, pilots, smoe, store
+from . import agents, campus, docreview, engine, export, files, ops, pilots, smoe, store
 from .llm import PRESETS, llm
 
-VERSION = "2.5.0"
+VERSION = "2.7.0"
 STATIC = Path(__file__).parent / "static"
 TOKEN = os.getenv("KAPSI_TOKEN", "")
 
@@ -115,6 +115,17 @@ class StatusIn(BaseModel):
 
 class ValidateIn(BaseModel):
     by: str = Field(min_length=2, max_length=120)
+
+
+class ReviewIn(BaseModel):
+    standard: str
+    filename: str = Field("", max_length=255)
+    content_b64: str | None = None
+    text: str | None = Field(None, max_length=400_000)
+    path: str | None = Field(None, max_length=1000)
+    scope: str = "auto"
+    lang: str = "fr"
+    create_actions: bool = False
 
 
 class LLMIn(BaseModel):
@@ -540,6 +551,34 @@ def docx(did: int):
     fname = re.sub(r"[^A-Za-z0-9_-]+", "_", d["title"])[:80] + ".docx"
     return Response(export.to_docx(d), media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                     headers={"Content-Disposition": f'attachment; filename="{fname}"'})
+
+
+# ------------------------------------------------------- revue documentaire
+@app.post("/api/clients/{cid}/review", dependencies=A)
+def review(cid: int, r: ReviewIn):
+    """Analyse un document du client (fichier envoyé, texte collé ou fichier d'un dossier autorisé)."""
+    c = _client(cid); std = _std(r.standard)
+    if r.scope not in docreview.SCOPES or r.lang not in docreview.LANGS:
+        raise HTTPException(400, "Périmètre ou langue invalide")
+    name = r.filename or (Path(r.path).name if r.path else "texte collé")
+    try:
+        if r.content_b64:
+            text = docreview.text_from_upload(name, r.content_b64)
+        elif r.path:
+            text = files.read_file(r.path)
+        else:
+            text = r.text or ""
+    except PermissionError as e:
+        raise HTTPException(403, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    if len(text.strip()) < 40:
+        raise HTTPException(400, "Document vide ou illisible (PDF scanné ?) : au moins quelques phrases de texte sont nécessaires")
+    doc, a = docreview.report(c, std, text, name, r.scope, r.lang)
+    out = _save(cid, doc)
+    out["actions_opened"] = docreview.open_actions(cid, std, a, name) if r.create_actions else 0
+    out["summary"] = {"scope": a["scope"], "score": a["score"], "counts": a["counts"], "lang": a["lang"]}
+    return out
 
 
 # ------------------------------------------------------------------- IA

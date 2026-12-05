@@ -536,3 +536,80 @@ def test_ops_settings_and_schedule():
     assert _ops._due("quotidien", monday) and not _ops._due("off", monday) and not _ops._due("quotidien", monday.replace(hour=6))
     assert _ops._due("hebdomadaire", monday) and not _ops._due("hebdomadaire", monday + _dt.timedelta(days=1))
     c.put("/api/ops/settings", json={"auto": "off", "cabinet": "Cabinet"})
+
+# ------------------------------------------------------- revue documentaire (2.6)
+PROC_FR = """PROCÉDURE ACHATS ET ÉVALUATION DES FOURNISSEURS
+Référence : PR-ACH-01   Version : 3   Date d'application : 01/10/2026
+Rédigé par : Responsable achats   Vérifié par : RQ   Approuvé par : Directeur général
+1. Objet. Cette procédure définit la sélection, l'évaluation et la réévaluation des fournisseurs.
+2. Domaine d'application. Elle s'applique à tous les achats et à la sous-traitance.
+3. Responsabilités. Le responsable achats tient la liste des fournisseurs agréés.
+4. Déroulement. Toute livraison non conforme est isolée et fait l'objet d'une réclamation.
+5. Enregistrements. Fiche d'évaluation fournisseur, archivée 3 ans."""
+
+PROC_AR = """إجراء معالجة الشكاوى والإجراءات التصحيحية
+المرجع: PR-QUA-05 الإصدار: 2
+إعداد: مسؤول الجودة. اعتماد: المدير العام.
+الغرض: يحدد هذا الإجراء طريقة استقبال شكاوى العملاء ومعالجتها.
+مجال التطبيق: ينطبق على جميع الشكاوى.
+سير العمل: تسجل الشكوى، ثم يتم تحليل السبب الجذري واتخاذ الإجراء التصحيحي والتحقق من فعالية الإجراء.
+السجلات: سجل الشكاوى، مدة الحفظ 3 سنوات."""
+
+
+def test_review_procedure_french_cites_passages_and_flags_2026():
+    from app import docreview
+    a = docreview.analyse(PROC_FR, "ISO 9001")
+    assert a["scope"] == "procedure" and a["lang"] == "fr"
+    by = {r["id"]: r for r in a["clauses"]}
+    assert by["8.4"]["status"] == "covered"
+    assert any("fournisseurs agréés" in p for p in by["8.4"]["passages"])  # citation exacte, texte d'origine
+    assert by["4.3"]["status"] == "missing"  # « domaine d'application » de la procédure n'est pas le périmètre du SMQ
+    assert {s["key"] for s in a["structure"] if not s["present"]} >= {"refs", "defs"}
+    assert not next(x for x in a["transition"] if x["clause"] == "5.1")["present"]
+
+
+def test_review_arabic_document_and_rtl_report():
+    from app import docreview
+    a = docreview.analyse(PROC_AR, "ISO 9001")
+    assert a["lang"] == "ar"
+    assert next(r for r in a["clauses"] if r["id"] == "10.2")["status"] == "covered"
+    cid = _new(standards=["ISO 9001"])
+    r = c.post(f"/api/clients/{cid}/review", json={"standard": "ISO 9001", "text": PROC_AR, "lang": "ar", "filename": "PR-QUA-05.txt"})
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["dir"] == "rtl" and d["kind"] == "doc_review" and "المراجعة الوثائقية" in d["title"]
+    w = c.get(f"/api/documents/{d['id']}/docx")
+    assert w.status_code == 200
+    body = Document(io.BytesIO(w.content)).element.body.xml
+    assert "w:bidi" in body and "w:bidiVisual" in body
+
+
+def test_review_upload_docx_and_open_actions_without_duplicates():
+    import base64
+    buf = io.BytesIO(); dd = Document()
+    for line in PROC_FR.splitlines():
+        dd.add_paragraph(line)
+    dd.save(buf)
+    cid = _new(standards=["ISO 9001"])
+    payload = {"standard": "ISO 9001", "filename": "PR-ACH-01.docx", "content_b64": base64.b64encode(buf.getvalue()).decode(),
+               "create_actions": True}
+    r1 = c.post(f"/api/clients/{cid}/review", json=payload).json()
+    assert r1["summary"]["scope"] == "procedure" and r1["actions_opened"] >= 1
+    assert any(a["source"] == "Revue documentaire" for a in c.get(f"/api/clients/{cid}/actions").json())
+    r2 = c.post(f"/api/clients/{cid}/review", json=payload).json()
+    assert r2["actions_opened"] == 0  # pas de doublon tant que l'action est ouverte
+
+
+def test_review_system_scope_and_other_standard():
+    manual = "\n".join(f"{r['id']} {r['title']}. " + " ".join(r.get("evidence", [])) + "." for r in engine.clauses("ISO 14001"))
+    cid = _new(standards=["ISO 14001"])
+    d = c.post(f"/api/clients/{cid}/review", json={"standard": "ISO 14001", "text": manual, "scope": "system"}).json()
+    assert d["summary"]["scope"] == "system" and d["summary"]["score"] >= 50
+
+
+def test_review_rejects_bad_input():
+    cid = _new()
+    assert c.post(f"/api/clients/{cid}/review", json={"standard": "ISO 9001", "text": "trop court"}).status_code == 400
+    assert c.post(f"/api/clients/{cid}/review", json={"standard": "ISO 9001", "text": PROC_FR, "lang": "de"}).status_code == 400
+    assert c.post(f"/api/clients/{cid}/review", json={"standard": "ISO 9001", "filename": "x.exe", "content_b64": "AAAA"}).status_code == 400
+    assert c.post(f"/api/clients/{cid}/review", json={"standard": "ISO 9001", "path": "/etc/passwd"}).status_code == 403

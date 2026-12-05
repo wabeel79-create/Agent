@@ -1,4 +1,4 @@
-# Kapsi-Q 2.5
+# Kapsi-Q 2.7
 
 **Plateforme de mise en place des systèmes de management ISO et d'audit tierce partie**, par **SmartCell Technologies** (Soukra, Ariana).
 Installée sur le serveur du cabinet de conseil : les données clients restent chez lui, et la plateforme fonctionne sans Internet.
@@ -16,6 +16,7 @@ Toutes partagent la structure harmonisée (chapitres 4 à 10) plus leurs exigenc
 | **Mise en place** (par client et par norme) | Diagnostic d'écarts avec radar de conformité en temps réel · feuille de route en 9 phases (du diagnostic à la certification) · livrables |
 | **Livrables** | Politique · cartographie des processus · registre des risques / aspects environnementaux / DUER / risques SI / HACCP · objectifs et indicateurs · procédure documentaire · programme d'audit interne · check-list d'audit · PV de revue de direction · quiz de formation · DdA 27001 (93 mesures) · transition ISO 9001:2026 · matrice système intégré |
 | **Audit tierce partie** | Étape 1, étape 2, surveillance, renouvellement, audit à blanc · audits intégrés multi-normes · plan d'audit avec durée indicative (IAF MD5) · grille de cotation PF / C / OA / NC mineure / NC majeure · questions et preuves à échantillonner · décision proposée automatiquement · rapport d'audit avec fiches de NC et plan d'actions correctives |
+| **Revue documentaire (v2.6)** | Analyse d'une procédure, d'un manuel ou d'une politique du client (Word, PDF, Excel, PowerPoint, texte ; en français, anglais ou arabe) : écarts clause par clause avec **citation exacte des passages**, contrôle de la structure du document, points de transition ISO 9001:2026, actions proposées et, au choix, ouverture des actions correctives. Rapport en français ou en **arabe** (Word de droite à gauche). 100 % local, sans IA ; l'IA connectée ne fait que proposer une rédaction pour les écarts |
 | **Rédacteur IA** | Rédige procédures, instructions, manuels, supports de formation… pour un client et une norme |
 | **Assistant** | Questions-réponses sur les exigences de toutes les normes |
 | **Agents (v2.0)** | 8 agents qui font le travail d'un responsable qualité et d'un auditeur interne : analyse des preuves dans les dossiers et le Drive du client, système documentaire et procédures, formations, audit interne, actions correctives, pilotage jusqu'à la certification, audit à blanc. Voir `docs/GUIDE_AGENTS.md` |
@@ -38,6 +39,9 @@ Chaque document s'affiche dans la plateforme et s'exporte en **Word (.docx)** ou
 | `demarrer_kapsi.bat` | Lance Kapsi-Q (production, sans données de démonstration) |
 | `charger_demo.bat` | Ajoute 4 clients fictifs « (démo) » |
 | `sauvegarder.bat` / `restaurer.bat` | Sauvegarde datée de la base / restauration |
+
+### Mode test (démonstration)
+`demarrer_test.bat` ouvre Kapsi-Q sur **http://localhost:8001** avec une base séparée (`data/kapsi_test.db`) déjà remplie avec les **28 entreprises de démonstration** « (démo) ». La base de production (`data/kapsi_q.db`, port 8000) n'est jamais touchée. Documents d'exemple pour la revue documentaire : dossier `demo_documents`. Remise à zéro : `reinitialiser_test.bat`. Linux / macOS : `./demarrer_test.sh`.
 
 Linux / macOS : `./demarrer.sh`. Configuration : fichier `kapsi.env` (modèle `kapsi.env.example`).
 Sur iPhone (même Wi-Fi) : `http://IP-DU-POSTE:8000` → Partager → « Sur l'écran d'accueil ».
